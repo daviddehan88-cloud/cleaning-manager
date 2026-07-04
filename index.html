@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מנהל אזור - ניהול אתרי ניקיון</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#145C66">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F7F6;
+  --surface: #FFFFFF;
+  --ink: #1F2C2E;
+  --muted: #6B7B7C;
+  --primary: #145C66;
+  --primary-dark: #0D3F47;
+  --accent: #C9722E;
+  --fresh: #3F9B6C;
+  --due: #D9A441;
+  --overdue: #C2483D;
+  --border: #E1E8E7;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); }
+body { font-family: 'Heebo', sans-serif; color: var(--ink); }
+
+.app-root {
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: 90px;
+  position: relative;
+}
+.app-header {
+  background: var(--primary);
+  color: white;
+  padding: 20px 18px 16px;
+  border-radius: 0 0 20px 20px;
+}
+.header-top { display: flex; align-items: center; gap: 10px; }
+.header-icon { font-size: 20px; flex-shrink: 0; }
+#managerNameInput {
+  font-family: 'Rubik', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  background: transparent;
+  border: none;
+  color: white;
+  outline: none;
+  width: 100%;
+}
+#managerNameInput::placeholder { color: rgba(255,255,255,0.7); }
+.backup-icon-btn {
+  margin-right: auto;
+  background: rgba(255,255,255,0.15); border: none; color: white;
+  width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 15px; flex-shrink: 0;
+}
+.header-sub { font-size: 13px; opacity: 0.9; margin-top: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.sync-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+  background: rgba(63,155,108,0.25); color: #CFEAD9; transition: opacity 0.3s;
+}
+
+.search-bar {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface); margin: 14px 16px 8px; padding: 10px 12px;
+  border-radius: 12px; border: 1px solid var(--border);
+}
+#searchInput { border: none; outline: none; font-family: 'Heebo', sans-serif; font-size: 14px; width: 100%; background: transparent; color: var(--ink); }
+
+.site-list { padding: 6px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.empty-state { text-align: center; color: var(--muted); padding: 40px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 14px; }
+.empty-state .big-icon { font-size: 30px; }
+
+.site-card { background: var(--surface); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; }
+.site-header {
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px;
+  background: none; border: none; cursor: pointer; text-align: right; font-family: inherit;
+}
+.ring-wrap { position: relative; width: 46px; height: 46px; flex-shrink: 0; }
+.ring-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 16px; }
+.site-title { flex: 1; min-width: 0; }
+.site-name { font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 15px; }
+.site-address { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+.site-status { font-size: 12px; font-weight: 600; margin-top: 3px; }
+.muted-icon { opacity: 0.6; }
+.chev { color: var(--muted); transition: transform 0.2s; flex-shrink: 0; font-size: 14px; }
+.chev.rot { transform: rotate(180deg); }
+
+.site-body { padding: 0 14px 14px; border-top: 1px solid var(--border); }
+.next-visit-banner {
+  margin-top: 12px; background: #EAF4EE; color: var(--fresh); padding: 9px 12px; border-radius: 10px;
+  font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px;
+}
+.sub-section { margin-top: 16px; }
+.sub-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 8px; }
+.empty-line { font-size: 13px; color: var(--muted); padding: 4px 0; }
+
+.contact-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.contact-info { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.contact-name { font-weight: 600; }
+.contact-phone { color: var(--muted); direction: ltr; }
+.contact-actions { display: flex; align-items: center; gap: 6px; }
+.call-btn {
+  display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent); color: white; text-decoration: none; font-size: 14px;
+}
+.icon-btn.ghost { border: none; background: none; color: var(--muted); cursor: pointer; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+
+.inline-form { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.inline-form input { flex: 1; min-width: 90px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); font-family: 'Heebo', sans-serif; font-size: 13px; }
+.field-with-mic { display: flex; gap: 6px; align-items: center; }
+.field-with-mic.grow { flex: 1; min-width: 140px; }
+.field-with-mic input { flex: 1; min-width: 0; }
+
+.small-btn {
+  display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; font-family: 'Heebo', sans-serif;
+}
+.small-btn.primary { background: var(--primary); border-color: var(--primary); color: white; }
+.small-btn.ghost { background: none; }
+
+.visit-item { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.visit-item.visit-future { color: var(--primary); }
+.visit-meta { display: flex; align-items: center; gap: 5px; font-weight: 600; }
+.visit-notes { display: flex; align-items: flex-start; gap: 5px; color: var(--muted); margin-top: 3px; }
+
+.visit-form { display: flex; flex-direction: column; gap: 8px; }
+.visit-form-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.visit-form input[type="date"], .visit-form input[type="time"] {
+  flex: 1; min-width: 110px; padding: 8px; border-radius: 8px; border: 1px solid var(--border); font-family: 'Heebo', sans-serif; font-size: 13px;
+}
+.visit-form textarea {
+  padding: 10px; border-radius: 8px; border: 1px solid var(--border); font-family: 'Heebo', sans-serif; font-size: 13px; resize: vertical;
+}
+
+.mic-btn {
+  display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--primary); font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: 'Heebo', sans-serif;
+}
+.mic-btn.mic-on { background: var(--overdue); color: white; border-color: var(--overdue); }
+.mic-btn:disabled, .mic-btn-compact:disabled { opacity: 0.35; cursor: not-allowed; }
+.mic-btn-compact {
+  flex-shrink: 0; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--primary); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 14px;
+}
+.mic-btn-compact.mic-on { background: var(--overdue); color: white; border-color: var(--overdue); }
+
+.delete-site-btn {
+  margin-top: 16px; display: flex; align-items: center; gap: 5px; background: none; border: none;
+  color: var(--overdue); font-size: 12px; cursor: pointer; padding: 4px 0; font-family: 'Heebo', sans-serif;
+}
+
+.fab {
+  position: fixed; bottom: 24px; left: 24px; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--primary); color: white; border: none; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 16px rgba(20,92,102,0.4); cursor: pointer; font-size: 24px; max-width: 480px;
+}
+
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+.modal { background: var(--surface); border-radius: 16px; padding: 20px; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 10px; max-height: 85vh; overflow-y: auto; }
+.modal-title { font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+.modal input { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font-family: 'Heebo', sans-serif; font-size: 14px; }
+.backup-modal { max-width: 380px; }
+.backup-hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.backup-textarea { width: 100%; font-family: monospace; font-size: 11px; direction: ltr; text-align: left; padding: 8px; border-radius: 8px; border: 1px solid var(--border); resize: vertical; background: #FAFBFB; }
+.backup-msg { font-size: 12px; color: var(--primary); font-weight: 600; }
+hr.sep { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+
+.toast {
+  position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%);
+  background: var(--primary-dark); color: white; padding: 8px 16px; border-radius: 20px; font-size: 12px;
+  opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 20; white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app-root" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- utilities ---------- */
+const ICON = {
+  building: '🏢', phone: '📞', mic: '🎙️', stop: '⏹️', search: '🔍', plus: '➕',
+  chevron: '⌄', trash: '🗑️', close: '✕', pin: '📍', clock: '🕐', user: '👤',
+  calendar: '📅', note: '📝', check: '✓', warn: '⚠️', copy: '📋', download: '⬇️', upload: '⬆️'
+};
+
+function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+function nowHM() { const d = new Date(); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
+function daysSince(dateStr) {
+  const then = new Date(dateStr + 'T00:00:00');
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.round((now - then) / 86400000);
+}
+function formatDateHe(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('he-IL', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, (m) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function splitVisits(visits) {
+  const dt = (v) => new Date(v.date + 'T' + (v.time || '00:00'));
+  const now = new Date();
+  const past = visits.filter((v) => dt(v) <= now).sort((a,b) => dt(b) - dt(a));
+  const future = visits.filter((v) => dt(v) > now).sort((a,b) => dt(a) - dt(b));
+  return { last: past[0] || null, next: future[0] || null, past, future };
+}
+function freshnessInfo(lastVisit) {
+  if (!lastVisit) return { color: 'var(--overdue)', label: 'אין ביקור עדיין', pct: 0 };
+  const d = daysSince(lastVisit.date);
+  if (d <= 7) return { color: 'var(--fresh)', label: 'לפני ' + (d === 0 ? 'היום' : d + ' ימים'), pct: Math.max(15, 100 - d*10) };
+  if (d <= 14) return { color: 'var(--due)', label: 'לפני ' + d + ' ימים', pct: Math.max(15, 100 - d*6) };
+  return { color: 'var(--overdue)', label: 'לפני ' + d + ' ימים', pct: 15 };
+}
+function ringSVG(lastVisit) {
+  const f = freshnessInfo(lastVisit);
+  const r = 19, c = 2 * Math.PI * r;
+  const offset = c - (f.pct / 100) * c;
+  return `<div class="ring-wrap" title="${escapeHtml(f.label)}">
+    <svg width="46" height="46" viewBox="0 0 46 46">
+      <circle cx="23" cy="23" r="${r}" fill="none" stroke="var(--border)" stroke-width="4" />
+      <circle cx="23" cy="23" r="${r}" fill="none" stroke="${f.color}" stroke-width="4"
+        stroke-dasharray="${c}" stroke-dashoffset="${offset}" stroke-linecap="round"
+        transform="rotate(-90 23 23)" />
+    </svg>
+    <span class="ring-icon">${ICON.building}</span>
+  </div>`;
+}
+function toast(msg, ms = 1800) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+/* ---------- storage ---------- */
+const STORAGE_KEY = 'cleaning-manager-data-v1';
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { /* corrupt or unavailable, start fresh */ }
+  return { managerName: 'מנהל אזור', sites: [] };
+}
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    setSyncBadge(true);
+  } catch (e) {
+    setSyncBadge(false);
+  }
+}
+function setSyncBadge(ok) {
+  const el = document.getElementById('syncBadge');
+  if (!el) return;
+  el.textContent = ok ? (ICON.check + ' נשמר') : (ICON.warn + ' שמירה נכשלה');
+  el.style.background = ok ? 'rgba(63,155,108,0.25)' : 'rgba(194,72,61,0.3)';
+  el.style.color = ok ? '#CFEAD9' : '#FADBD8';
+}
+
+let state = loadState();
+
+/* ---------- speech recognition ---------- */
+function attachMic(btnEl, inputEl) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    btnEl.disabled = true;
+    btnEl.title = 'הכתבה קולית לא נתמכת בדפדפן זה';
+    return;
+  }
+  let recognition = null;
+  let listening = false;
+  let baseValue = '';
+  let finalAccum = '';
+
+  function setIcon() {
+    const compact = btnEl.classList.contains('mic-btn-compact');
+    btnEl.innerHTML = listening
+      ? (compact ? ICON.stop : ICON.stop + ' מקליט…')
+      : (compact ? ICON.mic : ICON.mic + ' הכתבה');
+  }
+  setIcon();
+
+  btnEl.addEventListener('click', () => {
+    if (listening) {
+      recognition && recognition.stop();
+      return;
+    }
+    baseValue = inputEl.value.trim();
+    finalAccum = '';
+    recognition = new SR();
+    recognition.lang = 'he-IL';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.onresult = (e) => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalAccum += t + ' ';
+        else interim += t;
+      }
+      inputEl.value = (baseValue ? baseValue + ' ' : '') + finalAccum + interim;
+    };
+    recognition.onend = () => { listening = false; btnEl.classList.remove('mic-on'); setIcon(); };
+    recognition.onerror = () => { listening = false; btnEl.classList.remove('mic-on'); setIcon(); };
+    recognition.start();
+    listening = true;
+    btnEl.classList.add('mic-on');
+    setIcon();
+  });
+}
+
+/* ---------- rendering ---------- */
+function renderApp() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <header class="app-header">
+      <div class="header-top">
+        <span class="header-icon">${ICON.building}</span>
+        <input id="managerNameInput" value="${escapeHtml(state.managerName)}" />
+        <button class="backup-icon-btn" id="openBackupBtn" title="גיבוי ושחזור">${ICON.copy}</button>
+      </div>
+      <div class="header-sub">
+        <span id="siteCountLabel">ניהול אתרי ניקיון · ${state.sites.length} אתרים</span>
+        <span class="sync-badge" id="syncBadge">${ICON.check} נשמר</span>
+      </div>
+    </header>
+
+    <div class="search-bar">
+      <span class="muted-icon">${ICON.search}</span>
+      <input id="searchInput" placeholder="חיפוש אתר…" />
+    </div>
+
+    <main class="site-list" id="siteList"></main>
+
+    <button class="fab" id="addSiteFab" title="הוסף אתר">${ICON.plus}</button>
+  `;
+
+  document.getElementById('managerNameInput').addEventListener('input', (e) => {
+    state.managerName = e.target.value;
+    persist();
+  });
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    query = e.target.value;
+    renderList();
+  });
+  document.getElementById('openBackupBtn').addEventListener('click', openBackupModal);
+  document.getElementById('addSiteFab').addEventListener('click', openAddSiteModal);
+  document.getElementById('siteList').addEventListener('click', handleListClick);
+
+  renderList();
+}
+
+let query = '';
+let openId = null;
+
+function getSortedFilteredSites() {
+  const filtered = state.sites.filter((s) => (s.name + ' ' + (s.address || '')).toLowerCase().includes(query.toLowerCase()));
+  return filtered.slice().sort((a, b) => {
+    const la = splitVisits(a.visits).last, lb = splitVisits(b.visits).last;
+    const da = la ? daysSince(la.date) : 9999;
+    const db = lb ? daysSince(lb.date) : 9999;
+    return db - da;
+  });
+}
+
+function siteCardHTML(site) {
+  const { last, next, past, future } = splitVisits(site.visits);
+  const fresh = freshnessInfo(last);
+  const isOpen = openId === site.id;
+
+  let body = '';
+  if (isOpen) {
+    body += `<div class="site-body">`;
+    if (next) {
+      body += `<div class="next-visit-banner">${ICON.calendar} ביקור הבא: ${formatDateHe(next.date)} בשעה ${next.time}</div>`;
+    }
+    body += `<section class="sub-section"><div class="sub-title">אנשי קשר</div>`;
+    if (site.contacts.length === 0) body += `<div class="empty-line">אין אנשי קשר משויכים</div>`;
+    site.contacts.forEach((c) => {
+      body += `<div class="contact-row">
+        <div class="contact-info">
+          <span class="muted-icon">${ICON.user}</span>
+          <span class="contact-name">${escapeHtml(c.name)}</span>
+          <span class="contact-phone">${escapeHtml(c.phone)}</span>
+        </div>
+        <div class="contact-actions">
+          <a class="call-btn" href="tel:${escapeHtml(c.phone.replace(/[^\d+]/g,''))}">${ICON.phone}</a>
+          <button class="icon-btn ghost" data-action="remove-contact" data-site="${site.id}" data-contact="${c.id}">${ICON.close}</button>
+        </div>
+      </div>`;
+    });
+    body += `<div class="inline-form">
+      <div class="field-with-mic grow">
+        <input class="new-contact-name" placeholder="שם איש קשר" />
+        <button type="button" class="mic-btn-compact" data-mic-for="new-contact-name"></button>
+      </div>
+      <input class="new-contact-phone" placeholder="טלפון" dir="ltr" />
+      <button class="small-btn" type="button" data-action="add-contact" data-site="${site.id}">${ICON.plus} הוסף</button>
+    </div>
+    </section>`;
+
+    body += `<section class="sub-section"><div class="sub-title">היסטוריית ביקורים</div>`;
+    if (past.length === 0 && future.length === 0) body += `<div class="empty-line">טרם נרשמו ביקורים</div>`;
+    future.forEach((v) => {
+      body += `<div class="visit-item visit-future">
+        <div class="visit-meta">${ICON.clock} ${formatDateHe(v.date)} · ${v.time}</div>
+        ${v.notes ? `<div class="visit-notes">${ICON.note} ${escapeHtml(v.notes)}</div>` : ''}
+      </div>`;
+    });
+    past.slice(0, 5).forEach((v) => {
+      body += `<div class="visit-item">
+        <div class="visit-meta">${ICON.clock} ${formatDateHe(v.date)} · ${v.time}</div>
+        ${v.notes ? `<div class="visit-notes">${ICON.note} ${escapeHtml(v.notes)}</div>` : ''}
+      </div>`;
+    });
+    body += `</section>`;
+
+    body += `<section class="sub-section"><div class="sub-title">רישום ביקור חדש</div>
+      <div class="visit-form">
+        <div class="visit-form-row">
+          <input type="date" class="new-visit-date" value="${todayISO()}" />
+          <input type="time" class="new-visit-time" value="${nowHM()}" />
+        </div>
+        <textarea class="new-visit-notes" placeholder="הערות או בקשות לקוח…" rows="3"></textarea>
+        <div class="visit-form-row">
+          <button type="button" class="mic-btn" data-mic-for="new-visit-notes"></button>
+          <button type="button" class="small-btn primary" data-action="add-visit" data-site="${site.id}">${ICON.calendar} שמור ביקור</button>
+        </div>
+      </div>
+    </section>`;
+
+    body += `<button class="delete-site-btn" data-action="delete-site" data-site="${site.id}">${ICON.trash} הסר אתר</button>`;
+    body += `</div>`;
+  }
+
+  return `<div class="site-card ${isOpen ? 'open' : ''}">
+    <button class="site-header" data-action="toggle-site" data-site="${site.id}">
+      ${ringSVG(last)}
+      <div class="site-title">
+        <div class="site-name">${escapeHtml(site.name)}</div>
+        ${site.address ? `<div class="site-address">${ICON.pin} ${escapeHtml(site.address)}</div>` : ''}
+        <div class="site-status" style="color:${fresh.color}">${fresh.label}</div>
+      </div>
+      <span class="chev ${isOpen ? 'rot' : ''}">${ICON.chevron}</span>
+    </button>
+    ${body}
+  </div>`;
+}
+
+function renderList() {
+  const list = document.getElementById('siteList');
+  const sorted = getSortedFilteredSites();
+  document.getElementById('siteCountLabel').textContent = 'ניהול אתרי ניקיון · ' + state.sites.length + ' אתרים';
+
+  if (sorted.length === 0) {
+    list.innerHTML = `<div class="empty-state"><span class="big-icon">${ICON.building}</span><div>אין עדיין אתרים. הוסיפו את האתר הראשון.</div></div>`;
+    return;
+  }
+  list.innerHTML = sorted.map(siteCardHTML).join('');
+
+  // wire up mic buttons for the currently open card
+  list.querySelectorAll('[data-mic-for]').forEach((btn) => {
+    const targetClass = btn.getAttribute('data-mic-for');
+    const input = list.querySelector('.' + targetClass);
+    if (input) attachMic(btn, input);
+  });
+}
+
+function handleListClick(e) {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.getAttribute('data-action');
+  const siteId = btn.getAttribute('data-site');
+
+  if (action === 'toggle-site') {
+    openId = openId === siteId ? null : siteId;
+    renderList();
+  }
+
+  if (action === 'delete-site') {
+    if (confirm('להסיר את האתר? הפעולה לא ניתנת לביטול.')) {
+      state.sites = state.sites.filter((s) => s.id !== siteId);
+      if (openId === siteId) openId = null;
+      persist();
+      renderList();
+      toast('האתר הוסר');
+    }
+  }
+
+  if (action === 'add-contact') {
+    const card = btn.closest('.site-card');
+    const nameEl = card.querySelector('.new-contact-name');
+    const phoneEl = card.querySelector('.new-contact-phone');
+    const name = nameEl.value.trim();
+    const phone = phoneEl.value.trim();
+    if (!name || !phone) { toast('נא למלא שם וטלפון'); return; }
+    const site = state.sites.find((s) => s.id === siteId);
+    site.contacts.push({ id: uid(), name, phone });
+    persist();
+    renderList();
+    toast('איש קשר נוסף');
+  }
+
+  if (action === 'remove-contact') {
+    const contactId = btn.getAttribute('data-contact');
+    const site = state.sites.find((s) => s.id === siteId);
+    site.contacts = site.contacts.filter((c) => c.id !== contactId);
+    persist();
+    renderList();
+  }
+
+  if (action === 'add-visit') {
+    const card = btn.closest('.site-card');
+    const date = card.querySelector('.new-visit-date').value || todayISO();
+    const time = card.querySelector('.new-visit-time').value || nowHM();
+    const notes = card.querySelector('.new-visit-notes').value.trim();
+    const site = state.sites.find((s) => s.id === siteId);
+    site.visits.push({ id: uid(), date, time, notes });
+    persist();
+    renderList();
+    toast('הביקור נשמר');
+  }
+}
+
+/* ---------- add-site modal ---------- */
+function openAddSiteModal() {
+  const root = document.createElement('div');
+  root.className = 'modal-backdrop';
+  root.innerHTML = `
+    <div class="modal">
+      <div class="modal-title">אתר חדש</div>
+      <div class="field-with-mic">
+        <input id="newSiteName" placeholder="שם האתר" autofocus />
+        <button type="button" class="mic-btn-compact" id="micSiteName"></button>
+      </div>
+      <div class="field-with-mic">
+        <input id="newSiteAddress" placeholder="כתובת" />
+        <button type="button" class="mic-btn-compact" id="micSiteAddress"></button>
+      </div>
+      <div class="visit-form-row">
+        <button type="button" class="small-btn ghost" id="cancelAddSite">ביטול</button>
+        <button type="button" class="small-btn primary" id="confirmAddSite">${ICON.check} הוסף אתר</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(root);
+  const nameEl = root.querySelector('#newSiteName');
+  const addrEl = root.querySelector('#newSiteAddress');
+  attachMic(root.querySelector('#micSiteName'), nameEl);
+  attachMic(root.querySelector('#micSiteAddress'), addrEl);
+
+  function close() { root.remove(); }
+  function submit() {
+    const name = nameEl.value.trim();
+    if (!name) { toast('נא למלא שם אתר'); return; }
+    state.sites.push({ id: uid(), name, address: addrEl.value.trim(), contacts: [], visits: [] });
+    persist();
+    renderList();
+    close();
+    toast('האתר נוסף');
+  }
+  root.addEventListener('click', (e) => { if (e.target === root) close(); });
+  root.querySelector('#cancelAddSite').addEventListener('click', close);
+  root.querySelector('#confirmAddSite').addEventListener('click', submit);
+  [nameEl, addrEl].forEach((el) => el.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); }));
+  nameEl.focus();
+}
+
+/* ---------- backup / restore modal ---------- */
+function openBackupModal() {
+  const root = document.createElement('div');
+  root.className = 'modal-backdrop';
+  const json = JSON.stringify(state.sites, null, 2);
+  root.innerHTML = `
+    <div class="modal backup-modal">
+      <div class="modal-title">גיבוי ושחזור נתונים</div>
+      <div class="backup-hint">הנתונים נשמרים אוטומטית בדפדפן הזה. מומלץ גם להוריד גיבוי מדי פעם למקרה שתחליף מכשיר או תנקה את הדפדפן.</div>
+      <div class="visit-form-row">
+        <button type="button" class="small-btn primary" id="downloadBackup">${ICON.download} הורד קובץ גיבוי</button>
+        <button type="button" class="small-btn" id="copyBackup">${ICON.copy} העתק ללוח</button>
+      </div>
+      <hr class="sep" />
+      <div class="backup-hint">לשחזור: בחר קובץ גיבוי שהורדת בעבר, או הדבק טקסט גיבוי.</div>
+      <input type="file" id="restoreFile" accept="application/json" />
+      <textarea class="backup-textarea" id="restorePaste" placeholder="לחלופין, הדבק כאן טקסט גיבוי…" rows="4"></textarea>
+      <div class="visit-form-row">
+        <button type="button" class="small-btn ghost" id="closeBackup">סגור</button>
+        <button type="button" class="small-btn primary" id="restoreBackup">${ICON.upload} שחזר</button>
+      </div>
+      <div class="backup-msg" id="backupMsg"></div>
+    </div>
+  `;
+  document.body.appendChild(root);
+
+  function close() { root.remove(); }
+  root.addEventListener('click', (e) => { if (e.target === root) close(); });
+  root.querySelector('#closeBackup').addEventListener('click', close);
+
+  root.querySelector('#downloadBackup').addEventListener('click', () => {
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'גיבוי-אתרי-ניקיון-' + todayISO() + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('הקובץ ירד להורדות');
+  });
+
+  root.querySelector('#copyBackup').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(json);
+      toast('הועתק ללוח');
+    } catch (e) {
+      root.querySelector('#backupMsg').textContent = 'ההעתקה נכשלה. נסה את כפתור ההורדה במקום.';
+    }
+  });
+
+  function applyRestore(text) {
+    try {
+      const parsed = JSON.parse(text);
+      if (!Array.isArray(parsed)) throw new Error('bad shape');
+      state.sites = parsed;
+      persist();
+      renderList();
+      root.querySelector('#backupMsg').textContent = 'השחזור הושלם.';
+    } catch (e) {
+      root.querySelector('#backupMsg').textContent = 'הקובץ/הטקסט אינו גיבוי תקין.';
+    }
+  }
+
+  root.querySelector('#restoreBackup').addEventListener('click', () => {
+    const fileInput = root.querySelector('#restoreFile');
+    const pasteText = root.querySelector('#restorePaste').value.trim();
+    if (fileInput.files && fileInput.files[0]) {
+      const reader = new FileReader();
+      reader.onload = () => applyRestore(reader.result);
+      reader.readAsText(fileInput.files[0]);
+    } else if (pasteText) {
+      applyRestore(pasteText);
+    } else {
+      root.querySelector('#backupMsg').textContent = 'בחר קובץ או הדבק טקסט גיבוי קודם.';
+    }
+  });
+}
+
+/* ---------- boot ---------- */
+renderApp();
+</script>
+</body>
+</html>
